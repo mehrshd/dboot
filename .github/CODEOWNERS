@@ -1,0 +1,10 @@
+/specification/ @mehrshd
+/packages/core/ @mehrshd
+/scripts/verify-guard.mjs @mehrshd
+/scripts/sign-guard.mjs @mehrshd
+/guard/ @mehrshd
+/.github/ @mehrshd
+/dboot.guard.json @mehrshd
+/dboot.guard.sig @mehrshd
+/package.json @mehrshd
+/package-lock.json @mehrshd

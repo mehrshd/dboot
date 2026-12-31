@@ -11,7 +11,11 @@
   "scripts": {
     "test:core": "node --experimental-strip-types --test packages/core/test/*.test.ts",
     "typecheck:core": "tsc --noEmit -p packages/core/tsconfig.json",
-    "typecheck:api": "tsc --noEmit -p packages/core/tsconfig.type-tests.json"
+    "typecheck:api": "tsc --noEmit -p packages/core/tsconfig.type-tests.json",
+    "verify:guard": "node scripts/verify-guard.mjs",
+    "pretest:core": "npm run verify:guard",
+    "pretypecheck:core": "npm run verify:guard",
+    "pretypecheck:api": "npm run verify:guard"
   },
   "devDependencies": {
     "typescript": "^7.1.2"
