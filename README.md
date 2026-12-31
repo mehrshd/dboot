@@ -32,7 +32,7 @@ See [`specification/`](specification/README.md).
 
 ## Conformance
 
-See [`conformance/`](conformance/README.md).
+See [`conformance/`](specification/conformance/README.md).
 
 ## Status
 
