@@ -1,15 +1,28 @@
+# Dependencies
 node_modules/
+vendor/
+
+# Build output
 dist/
 build/
-coverage/
+target/
+out/
 
+# Test output
+coverage/
+.test-results/
+
+# Environment and secrets
 .env
 .env.*
 !.env.example
 
+# Logs
 *.log
-*.tsbuildinfo
 
+# Editor and operating system
 .DS_Store
 .idea/
 .vscode/
+*.swp
+*.swo
