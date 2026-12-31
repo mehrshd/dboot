@@ -7,8 +7,12 @@
       "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
     },
     {
+      "path": "packages/core/README.md",
+      "sha256": "09bc773db78d9ea18d2f85f0e4f9c7258bfd6a897363b553941776dfdc51896d"
+    },
+    {
       "path": "packages/core/package.json",
-      "sha256": "8911ae827e0f8cc3bd52deb6e37bc22364fa18e1264a04fd8042b4d9d86f7f9d"
+      "sha256": "ab648de7eeae0bcc0efdd590114732131fbf0357f43fb5518ec5ba2e2f4f74fb"
     },
     {
       "path": "packages/core/src/errors.ts",
