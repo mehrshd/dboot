@@ -2,7 +2,7 @@
   "name": "dboot",
   "version": "0.1.0",
   "private": true,
-  "description": "Language-independent database bootstrap and management infrastructure.",
+  "description": "Database bootstrap and management infrastructure.",
   "workspaces": [
     "packages/*",
     "packages/drivers/*",
@@ -15,9 +15,33 @@
     "verify:guard": "node scripts/verify-guard.mjs",
     "pretest:core": "npm run verify:guard",
     "pretypecheck:core": "npm run verify:guard",
-    "pretypecheck:api": "npm run verify:guard"
+    "pretypecheck:api": "npm run verify:guard",
+    "test:postgresql": "node --experimental-strip-types --test packages/drivers/postgresql/test/*.test.ts",
+    "typecheck:postgresql": "tsc --noEmit -p packages/drivers/postgresql/tsconfig.json",
+    "test:mysql": "node --experimental-strip-types --test packages/drivers/mysql/test/*.test.ts",
+    "typecheck:mysql": "tsc --noEmit -p packages/drivers/mysql/tsconfig.json",
+    "test:mongodb": "node --experimental-strip-types --test packages/drivers/mongodb/test/*.test.ts",
+    "typecheck:mongodb": "tsc --noEmit -p packages/drivers/mongodb/tsconfig.json",
+    "build:core": "tsc -p packages/core/tsconfig.build.json",
+    "build:postgresql": "tsc -p packages/drivers/postgresql/tsconfig.build.json",
+    "build:mysql": "tsc -p packages/drivers/mysql/tsconfig.build.json",
+    "build:mongodb": "tsc -p packages/drivers/mongodb/tsconfig.build.json",
+    "build": "npm run build:core && npm run build:postgresql && npm run build:mysql && npm run build:mongodb",
+    "pack:check": "npm pack --dry-run --workspace @dboot/core && npm pack --dry-run --workspace @dboot/postgresql && npm pack --dry-run --workspace @dboot/mysql && npm pack --dry-run --workspace @dboot/mongodb",
+    "pretypecheck:postgresql": "npm run build:core",
+    "pretypecheck:mysql": "npm run build:core",
+    "pretypecheck:mongodb": "npm run build:core",
+    "pretest:postgresql": "npm run build:core",
+    "pretest:mysql": "npm run build:core",
+    "pretest:mongodb": "npm run build:core"
   },
   "devDependencies": {
     "typescript": "^7.1.2"
+  },
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/mehrshd/dboot.git",
+    "directory": "."
   }
 }
