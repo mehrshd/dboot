@@ -1,37 +1,40 @@
 # DBoot
 
-Lightweight Database Bootstrap & Management Infrastructure.
+**Database Bootstrap & Management Infrastructure**
 
-DBoot is designed to simplify database initialization,
-connection management, monitoring and lifecycle handling
-across Node.js applications.
+DBoot is a language-independent project for initializing and managing
+multiple database connections through native SDKs.
 
-## Supported Database Engines
+## Architecture
 
-- PostgreSQL
-- MySQL
-- MariaDB
-- MongoDB
+DBoot is built around a shared specification with independent
+language SDKs, database drivers and optional framework integrations.
 
-## Framework Integrations
+- Specification defines shared behavior.
+- SDKs provide native implementations.
+- Drivers preserve database-specific capabilities.
+- Integrations connect DBoot to application frameworks.
 
-- NestJS
-- Express.js
+## Design Principles
 
-## Architecture Principles
+- Language and framework independence.
+- Native database behavior.
+- Multiple independent connections.
+- Explicit lifecycle management.
+- Built-in terminal logging.
+- Consistent monitoring and errors.
+- Extensible architecture.
+- Minimal dependencies.
 
-- Framework-independent core
-- Independent database drivers
-- Multi-connection support
-- Automatic terminal logging
-- Environment-based configuration
-- Centralized lifecycle management
-- Type-safe interfaces
-- Minimal external dependencies
+## Specification
 
-## Development Status
+See [`specification/`](specification/README.md).
 
-Early architecture and foundation stage.
+## Conformance
 
-No database drivers or runtime integrations
-have been implemented yet.
+See [`conformance/`](conformance/README.md).
+
+## Status
+
+Core TypeScript implementation is under development.
+The PostgreSQL driver and framework integrations are not implemented yet.
