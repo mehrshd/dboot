@@ -26,9 +26,9 @@ Database-specific operations remain available through each driver native client.
 
 ## Installation
 
-\`\`\`bash
+```bash
 npm install @dboot/core
-\`\`\`
+```
 
 Install the database driver packages separately.
 
@@ -36,7 +36,7 @@ Install the database driver packages separately.
 
 Example using PostgreSQL:
 
-\`\`\`ts
+```ts
 import { createDBoot } from "@dboot/core";
 import { createPostgreSQLDriver } from "@dboot/postgresql";
 
@@ -62,13 +62,13 @@ try {
 } finally {
   await db.shutdown();
 }
-\`\`\`
+```
 
 ## Creating a DBoot Instance
 
-\`createDBoot()\` accepts an options object:
+`createDBoot()` accepts an options object:
 
-\`\`\`ts
+```ts
 const db = createDBoot({
   drivers: [],
   connections: {},
@@ -78,15 +78,15 @@ const db = createDBoot({
     timestamp: true
   }
 });
-\`\`\`
+```
 
 ### Options
 
 | Option | Description |
 | --- | --- |
-| \`drivers\` | Registered database driver implementations |
-| \`connections\` | Named connection definitions |
-| \`logging\` | Optional logging configuration |
+| `drivers` | Registered database driver implementations |
+| `connections` | Named connection definitions |
+| `logging` | Optional logging configuration |
 
 Drivers should be provided as a const tuple when you want TypeScript to preserve precise native connection types.
 
@@ -94,11 +94,11 @@ Drivers should be provided as a const tuple when you want TypeScript to preserve
 
 Each connection has a unique name and a definition containing:
 
-- \`engine\`: Database engine identifier.
-- \`driver\`: Optional driver identifier when multiple drivers support the same engine.
-- \`config\`: Driver-specific configuration.
+- `engine`: Database engine identifier.
+- `driver`: Optional driver identifier when multiple drivers support the same engine.
+- `config`: Driver-specific configuration.
 
-\`\`\`ts
+```ts
 connections: {
   primary: {
     engine: "postgresql",
@@ -107,7 +107,7 @@ connections: {
     }
   }
 }
-\`\`\`
+```
 
 When only one registered driver supports an engine, the driver identifier can be omitted.
 
@@ -115,7 +115,7 @@ When only one registered driver supports an engine, the driver identifier can be
 
 DBoot supports multiple named connections and different database engines in one instance.
 
-\`\`\`ts
+```ts
 const db = createDBoot({
   drivers: [
     createPostgreSQLDriver(),
@@ -134,7 +134,7 @@ const db = createDBoot({
     }
   }
 });
-\`\`\`
+```
 
 Each connection is tracked independently.
 
@@ -143,56 +143,56 @@ Each connection is tracked independently.
 The recommended lifecycle is:
 
 1. Create the DBoot instance.
-2. Call \`initialize()\` to validate registered connection configurations.
-3. Call \`connect(name)\` when a native connection is needed.
+2. Call `initialize()` to validate registered connection configurations.
+3. Call `connect(name)` when a native connection is needed.
 4. Use the returned native client.
-5. Call \`disconnect(name)\` when an individual connection should be released.
-6. Call \`shutdown()\` when the instance is no longer needed.
+5. Call `disconnect(name)` when an individual connection should be released.
+6. Call `shutdown()` when the instance is no longer needed.
 
 ### Instance States
 
-- \`created\`
-- \`initializing\`
-- \`ready\`
-- \`shutting_down\`
-- \`disposed\`
-- \`failed\`
+- `created`
+- `initializing`
+- `ready`
+- `shutting_down`
+- `disposed`
+- `failed`
 
 ### Connection States
 
-- \`registered\`
-- \`connecting\`
-- \`connected\`
-- \`disconnecting\`
-- \`disconnected\`
-- \`failed\`
+- `registered`
+- `connecting`
+- `connected`
+- `disconnecting`
+- `disconnected`
+- `failed`
 
 ### Important Lifecycle Behavior
 
-- \`initialize()\` validates configurations; it does not establish database connections.
-- \`connect(name)\` establishes the native connection on demand.
+- `initialize()` validates configurations; it does not establish database connections.
+- `connect(name)` establishes the native connection on demand.
 - Concurrent connection requests for the same connection share the pending connection operation.
-- Calling \`connect(name)\` for an already-connected connection returns its existing native client.
+- Calling `connect(name)` for an already-connected connection returns its existing native client.
 - Lifecycle operations that require a ready instance cannot be used before initialization.
-- \`shutdown()\` releases native resources and disposes the instance.
+- `shutdown()` releases native resources and disposes the instance.
 
 ## API Reference
 
 ### Instance Creation
 
-\`createDBoot(options)\`
+`createDBoot(options)`
 
 Creates and returns a DBoot instance.
 
 ### Initialization
 
-\`initialize(): Promise<void>\`
+`initialize(): Promise<void>`
 
 Validates all registered connection configurations and prepares the instance.
 
 ### Connect
 
-\`connect(name): Promise<NativeConnection>\`
+`connect(name): Promise<NativeConnection>`
 
 Connects to a named database and returns its native client.
 
@@ -200,7 +200,7 @@ The returned type is inferred from the registered driver.
 
 ### Get Native Connection
 
-\`getNativeConnection(name): NativeConnection\`
+`getNativeConnection(name): NativeConnection`
 
 Returns the native client of an already-connected connection.
 
@@ -208,39 +208,39 @@ This method is synchronous and requires the connection to be connected.
 
 ### Get Connection Information
 
-\`getConnection(name): ConnectionInfo\`
+`getConnection(name): ConnectionInfo`
 
 Returns metadata for a named connection.
 
 ### List Connections
 
-\`getConnections(): ConnectionInfo[]\`
+`getConnections(): ConnectionInfo[]`
 
 Returns metadata for all registered connections.
 
 ### Check Connection Registration
 
-\`hasConnection(name): boolean\`
+`hasConnection(name): boolean`
 
 Checks whether a connection name is registered.
 
 ### Disconnect
 
-\`disconnect(name): Promise<void>\`
+`disconnect(name): Promise<void>`
 
 Disconnects and releases the native resource for the selected connection.
 
 ### Shutdown
 
-\`shutdown(): Promise<void>\`
+`shutdown(): Promise<void>`
 
 Releases managed native resources and disposes the DBoot instance.
 
 ## Driver Contract
 
-A database driver implements the \`DatabaseDriver\` contract:
+A database driver implements the `DatabaseDriver` contract:
 
-\`\`\`ts
+```ts
 interface DatabaseDriver<TConfig, TNative, TEngine, TId> {
   readonly id: TId;
   readonly engine: TEngine;
@@ -250,7 +250,7 @@ interface DatabaseDriver<TConfig, TNative, TEngine, TId> {
   connect(config: TConfig): Promise<TNative>;
   disconnect(native: TNative): Promise<void>;
 }
-\`\`\`
+```
 
 Drivers are responsible for validating their configuration, creating native clients and releasing their resources.
 
@@ -262,48 +262,48 @@ DBoot intentionally does not introduce an ORM or a universal query builder.
 
 Use the native client returned by the selected driver for database-specific operations.
 
-For example, PostgreSQL queries use the native \`pg.Pool\` API, while MongoDB operations use the native \`MongoClient\` API.
+For example, PostgreSQL queries use the native `pg.Pool` API, while MongoDB operations use the native `MongoClient` API.
 
 Transactions and query execution are handled through the selected database client.
 
 ## Logging
 
-Logging can be configured through the \`logging\` option.
+Logging can be configured through the `logging` option.
 
 | Option | Type | Default |
 | --- | --- | --- |
-| \`enabled\` | boolean | \`true\` |
-| \`level\` | \`debug\`, \`info\`, \`warn\`, \`error\` | \`info\` |
-| \`timestamp\` | boolean | \`true\` |
+| `enabled` | boolean | `true` |
+| `level` | `debug`, `info`, `warn`, `error` | `info` |
+| `timestamp` | boolean | `true` |
 
 DBoot emits structured lifecycle events, including:
 
-- \`instance.ready\`
-- \`connection.connected\`
-- \`connection.disconnected\`
-- \`instance.disposed\`
+- `instance.ready`
+- `connection.connected`
+- `connection.disconnected`
+- `instance.disposed`
 
 ## Errors
 
-DBoot exports the \`DBootError\` class.
+DBoot exports the `DBootError` class.
 
 Errors expose structured information:
 
-- \`code\`: Machine-readable error code.
-- \`category\`: Error category.
-- \`connectionName\`: Optional related connection name.
-- \`cause\`: Original underlying error when available.
+- `code`: Machine-readable error code.
+- `category`: Error category.
+- `connectionName`: Optional related connection name.
+- `cause`: Original underlying error when available.
 
 Available error categories include:
 
-- \`configuration\`
-- \`driver\`
-- \`connection\`
-- \`lifecycle\`
-- \`query\`
-- \`transaction\`
-- \`monitoring\`
-- \`registry\`
+- `configuration`
+- `driver`
+- `connection`
+- `lifecycle`
+- `query`
+- `transaction`
+- `monitoring`
+- `registry`
 
 Driver-specific configuration and connection errors may be wrapped by Core lifecycle errors.
 
@@ -311,21 +311,21 @@ Driver-specific configuration and connection errors may be wrapped by Core lifec
 
 DBoot Core exports:
 
-- \`createDBoot\`
-- \`DBootError\`
-- \`AnyDatabaseDriver\`
-- \`ConnectionDefinition\`
-- \`ConnectionDefinitionFor\`
-- \`ConnectionDefinitions\`
-- \`ConnectionInfo\`
-- \`ConnectionState\`
-- \`DatabaseDriver\`
-- \`DBoot\`
-- \`DBootOptions\`
-- \`ErrorCategory\`
-- \`InstanceState\`
-- \`LoggingOptions\`
-- \`NativeForConnection\`
+- `createDBoot`
+- `DBootError`
+- `AnyDatabaseDriver`
+- `ConnectionDefinition`
+- `ConnectionDefinitionFor`
+- `ConnectionDefinitions`
+- `ConnectionInfo`
+- `ConnectionState`
+- `DatabaseDriver`
+- `DBoot`
+- `DBootOptions`
+- `ErrorCategory`
+- `InstanceState`
+- `LoggingOptions`
+- `NativeForConnection`
 
 ## Related Packages
 

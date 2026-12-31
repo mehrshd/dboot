@@ -6,7 +6,7 @@ This package integrates DBoot with the official MongoDB Node.js driver.
 
 ## Features
 
-- Native MongoDB integration through \`mongodb\`
+- Native MongoDB integration through `mongodb`
 - MongoClient lifecycle management
 - Native MongoDB client options
 - Document operations
@@ -24,13 +24,13 @@ This package integrates DBoot with the official MongoDB Node.js driver.
 
 ## Installation
 
-\`\`\`bash
+```bash
 npm install @dboot/core @dboot/mongodb
-\`\`\`
+```
 
 ## Quick Start
 
-\`\`\`ts
+```ts
 import { createDBoot } from "@dboot/core";
 import { createMongoDBDriver } from "@dboot/mongodb";
 
@@ -60,33 +60,33 @@ const result = await users.findOne({
 console.log(result);
 
 await db.shutdown();
-\`\`\`
+```
 
 ## Configuration
 
-The driver accepts a \`MongoDBConfig\` object.
+The driver accepts a `MongoDBConfig` object.
 
 ### Connection URI
 
-\`\`\`ts
+```ts
 config: {
   uri: process.env.DATABASE_URL!
 }
-\`\`\`
+```
 
 Example:
 
-\`\`\`env
+```env
 DATABASE_URL=mongodb://user:password@localhost:27017
-\`\`\`
+```
 
 For MongoDB Atlas, use the connection URI provided by your deployment.
 
 ### Client options
 
-You can pass native MongoDB client options through the \`options\` property.
+You can pass native MongoDB client options through the `options` property.
 
-\`\`\`ts
+```ts
 config: {
   uri: process.env.DATABASE_URL!,
   options: {
@@ -95,17 +95,17 @@ config: {
     serverSelectionTimeoutMS: 5000
   }
 }
-\`\`\`
+```
 
-These options follow the native \`MongoClientOptions\` API. Refer to the [MongoDB Node.js driver documentation](https://www.mongodb.com/docs/drivers/node/current/) for the complete configuration reference.
+These options follow the native `MongoClientOptions` API. Refer to the [MongoDB Node.js driver documentation](https://www.mongodb.com/docs/drivers/node/current/) for the complete configuration reference.
 
-The driver validates that \`minPoolSize\` does not exceed \`maxPoolSize\` when both values are provided.
+The driver validates that `minPoolSize` does not exceed `maxPoolSize` when both values are provided.
 
 ## Multiple Connections
 
 Multiple MongoDB connections can be registered using different connection names.
 
-\`\`\`ts
+```ts
 const db = createDBoot({
   drivers: [createMongoDBDriver()],
   connections: {
@@ -133,7 +133,7 @@ const primaryClient = await db.connect("primary");
 const analyticsClient = await db.connect("analytics");
 
 await db.shutdown();
-\`\`\`
+```
 
 Each connection owns an independent MongoDB client.
 
@@ -141,11 +141,11 @@ Each connection owns an independent MongoDB client.
 
 DBoot manages the native MongoDB client lifecycle.
 
-- \`initialize()\`: Validates the configured MongoDB settings. Does not establish a network connection.
-- \`connect(name)\`: Creates the MongoClient and establishes the connection.
-- \`getNativeConnection(name)\`: Returns an already-connected native \`MongoClient\`.
-- \`disconnect(name)\`: Closes the selected MongoDB client.
-- \`shutdown()\`: Closes all initialized native clients.
+- `initialize()`: Validates the configured MongoDB settings. Does not establish a network connection.
+- `connect(name)`: Creates the MongoClient and establishes the connection.
+- `getNativeConnection(name)`: Returns an already-connected native `MongoClient`.
+- `disconnect(name)`: Closes the selected MongoDB client.
+- `shutdown()`: Closes all initialized native clients.
 
 Connections are lazy: defining a connection does not immediately connect to MongoDB.
 
@@ -153,7 +153,7 @@ Connections are lazy: defining a connection does not immediately connect to Mong
 
 DBoot does not introduce an ORM or replace the MongoDB API.
 
-\`\`\`ts
+```ts
 const client = db.getNativeConnection("primary");
 
 const database = client.db("app");
@@ -163,7 +163,7 @@ await users.insertOne({
   email: "user@example.com",
   createdAt: new Date()
 });
-\`\`\`
+```
 
 Use the native MongoDB driver for collections, aggregation pipelines, indexes, sessions and transactions.
 
@@ -171,7 +171,7 @@ Use the native MongoDB driver for collections, aggregation pipelines, indexes, s
 
 The driver declares native session support. Access the MongoDB client and use its native session API:
 
-\`\`\`ts
+```ts
 const client = db.getNativeConnection("primary");
 const session = client.startSession();
 
@@ -191,7 +191,7 @@ try {
 } finally {
   await session.endSession();
 }
-\`\`\`
+```
 
 Transaction availability depends on the MongoDB deployment configuration.
 
@@ -199,8 +199,8 @@ Transaction availability depends on the MongoDB deployment configuration.
 
 The driver currently declares these capabilities:
 
-- \`document.operations\`
-- \`session.native\`
+- `document.operations`
+- `session.native`
 
 These identifiers describe declared driver capabilities. They do not add a separate document or transaction API to DBoot.
 
@@ -208,13 +208,13 @@ These identifiers describe declared driver capabilities. They do not add a separ
 
 The package exports:
 
-- \`createMongoDBDriver()\`
-- \`MongoDBConfig\`
+- `createMongoDBDriver()`
+- `MongoDBConfig`
 
-\`MongoDBConfig\` contains:
+`MongoDBConfig` contains:
 
-- \`uri: string\`
-- \`options?: MongoClientOptions\`
+- `uri: string`
+- `options?: MongoClientOptions`
 
 ## Logging and Errors
 
@@ -222,14 +222,14 @@ DBoot Core provides lifecycle logging and structured errors. Logging can be conf
 
 Driver configuration errors use the code:
 
-- \`MONGODB_CONFIGURATION_INVALID\`
+- `MONGODB_CONFIGURATION_INVALID`
 
-Connection and lifecycle errors are reported by DBoot Core as \`DBootError\` instances.
+Connection and lifecycle errors are reported by DBoot Core as `DBootError` instances.
 
 ## Dependencies
 
-- \`@dboot/core\`
-- \`mongodb\`
+- `@dboot/core`
+- `mongodb`
 
 ## Related Documentation
 
