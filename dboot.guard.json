@@ -8,11 +8,11 @@
     },
     {
       "path": "packages/core/README.md",
-      "sha256": "09bc773db78d9ea18d2f85f0e4f9c7258bfd6a897363b553941776dfdc51896d"
+      "sha256": "d32c4f4458b04d4e8278b4ddcf1c3a2925a499cea95abc34f9b6c64bd2f2b142"
     },
     {
       "path": "packages/core/package.json",
-      "sha256": "ab648de7eeae0bcc0efdd590114732131fbf0357f43fb5518ec5ba2e2f4f74fb"
+      "sha256": "4fb1231321ad792cc70533bcfb5b2ee4e34faf1192834b2cab4734616686880f"
     },
     {
       "path": "packages/core/src/errors.ts",

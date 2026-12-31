@@ -1,6 +1,6 @@
 {
   "name": "@dboot/mongodb",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "description": "MongoDB driver for DBoot.",
   "type": "module",
   "main": "./dist/index.js",
@@ -24,7 +24,7 @@
     "access": "public"
   },
   "dependencies": {
-    "@dboot/core": "1.1.1",
+    "@dboot/core": "1.1.2",
     "mongodb": "^7.0.0"
   },
   "license": "Apache-2.0",
