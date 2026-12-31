@@ -27,11 +27,29 @@ jobs:
       - name: Verify protected files
         run: npm run verify:guard
 
-      - name: Core tests
-        run: npm run test:core
+      - name: Build packages
+        run: npm run build
 
-      - name: Core typecheck
-        run: npm run typecheck:core
+      - name: Core tests and typechecks
+        run: |
+          npm run test:core
+          npm run typecheck:core
+          npm run typecheck:api
 
-      - name: API typecheck
-        run: npm run typecheck:api
+      - name: PostgreSQL driver
+        run: |
+          npm run typecheck:postgresql
+          npm run test:postgresql
+
+      - name: MySQL driver
+        run: |
+          npm run typecheck:mysql
+          npm run test:mysql
+
+      - name: MongoDB driver
+        run: |
+          npm run typecheck:mongodb
+          npm run test:mongodb
+
+      - name: Verify npm package contents
+        run: npm run pack:check

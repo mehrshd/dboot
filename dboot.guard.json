@@ -3,8 +3,12 @@
   "algorithm": "Ed25519",
   "files": [
     {
+      "path": "packages/core/LICENSE",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
       "path": "packages/core/package.json",
-      "sha256": "9d63df9b5b2bc76a16c6dc380cd597a622d9fa6854417b015fe17927c7e33898"
+      "sha256": "8911ae827e0f8cc3bd52deb6e37bc22364fa18e1264a04fd8042b4d9d86f7f9d"
     },
     {
       "path": "packages/core/src/errors.ts",
@@ -37,6 +41,10 @@
     {
       "path": "packages/core/test/logger.test.ts",
       "sha256": "f15aaebab2fba5e76f3b9cb50ac4923a1ef96f7af1e20697d5d0c8d1fc5f2f4c"
+    },
+    {
+      "path": "packages/core/tsconfig.build.json",
+      "sha256": "e8ccf1ad984284fccabe899074703c59458d5252a5f635213e66305f6dfccba4"
     },
     {
       "path": "packages/core/tsconfig.json",
