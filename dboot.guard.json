@@ -12,7 +12,7 @@
     },
     {
       "path": "packages/core/package.json",
-      "sha256": "4fb1231321ad792cc70533bcfb5b2ee4e34faf1192834b2cab4734616686880f"
+      "sha256": "d68db1d24a434c798425d680317caf297d7c001dffb5e97934b4fa908df00cd8"
     },
     {
       "path": "packages/core/src/errors.ts",
