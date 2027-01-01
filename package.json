@@ -26,14 +26,22 @@
     "build:postgresql": "tsc -p packages/drivers/postgresql/tsconfig.build.json",
     "build:mysql": "tsc -p packages/drivers/mysql/tsconfig.build.json",
     "build:mongodb": "tsc -p packages/drivers/mongodb/tsconfig.build.json",
-    "build": "npm run build:core && npm run build:postgresql && npm run build:mysql && npm run build:mongodb",
-    "pack:check": "npm pack --dry-run --workspace @dboot/core && npm pack --dry-run --workspace @dboot/postgresql && npm pack --dry-run --workspace @dboot/mysql && npm pack --dry-run --workspace @dboot/mongodb",
+    "build": "npm run build:core && npm run build:postgresql && npm run build:mysql && npm run build:mongodb && npm run build:nestjs && npm run build:express",
+    "pack:check": "npm pack --dry-run --workspace @dboot/core && npm pack --dry-run --workspace @dboot/postgresql && npm pack --dry-run --workspace @dboot/mysql && npm pack --dry-run --workspace @dboot/mongodb && npm pack --dry-run --workspace @dboot/nestjs && npm pack --dry-run --workspace @dboot/express",
     "pretypecheck:postgresql": "npm run build:core",
     "pretypecheck:mysql": "npm run build:core",
     "pretypecheck:mongodb": "npm run build:core",
     "pretest:postgresql": "npm run build:core",
     "pretest:mysql": "npm run build:core",
-    "pretest:mongodb": "npm run build:core"
+    "pretest:mongodb": "npm run build:core",
+    "build:nestjs": "tsc -p packages/adapters/nestjs/tsconfig.build.json",
+    "build:express": "tsc -p packages/adapters/express/tsconfig.build.json",
+    "typecheck:nestjs": "tsc --noEmit -p packages/adapters/nestjs/tsconfig.json",
+    "typecheck:express": "tsc --noEmit -p packages/adapters/express/tsconfig.json",
+    "test:nestjs": "node --experimental-strip-types --test packages/adapters/nestjs/test/*.test.ts",
+    "test:express": "node --experimental-strip-types --test packages/adapters/express/test/*.test.ts",
+    "pretest:nestjs": "npm run build:core && npm run build:nestjs",
+    "pretest:express": "npm run build:core && npm run build:express"
   },
   "devDependencies": {
     "typescript": "^7.1.2"

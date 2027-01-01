@@ -2,496 +2,162 @@
 
 **Database Bootstrap & Management Infrastructure**
 
-DBoot is a database connection management infrastructure designed to provide a consistent foundation for initializing, managing, and monitoring multiple database connections.
+DBoot is a TypeScript-first database connection infrastructure for Node.js. It provides driver registration, named connections, configuration validation, lifecycle management, structured errors, and logging while preserving native database clients.
 
-It is built around a language-independent specification, with native SDKs for each supported programming language.
-
-> **Early Development — v0.1.0**
->
-> The TypeScript SDK and PostgreSQL, MySQL, and MongoDB drivers are implemented. The packages have not been published to npm yet. APIs and specifications may evolve before the first stable release.
-
----
-
-## Why DBoot?
-
-Database connection setup and lifecycle management often become repetitive across projects.
-
-DBoot provides a shared infrastructure for:
-
-- Managing multiple named database connections.
-- Supporting multiple database engines in one application.
-- Lazy connection initialization.
-- Centralized connection lifecycle management.
-- Consistent configuration validation and error handling.
-- Built-in logging with configurable levels.
-- Native database clients and APIs without forcing a common query abstraction.
-
-DBoot focuses on connection infrastructure, not data access abstraction.
-
-It is **not** an ORM, query builder, migration tool, or repository layer.
+DBoot is not an ORM, query builder, migration tool, or repository layer.
 
 ## Packages
 
-DBoot is distributed as separate packages so applications only install the database drivers they actually need.
-
 | Package | Description |
 | --- | --- |
-| `@dboot/core` | Shared runtime, registry, lifecycle, logging, and contracts |
-| `@dboot/postgresql` | PostgreSQL driver using `pg` |
-| `@dboot/mysql` | MySQL driver using `mysql2` |
-| `@dboot/mongodb` | MongoDB driver using the official `mongodb` driver |
+| `@dboot/core` | Runtime, connection registry, lifecycle, and driver contracts |
+| `@dboot/postgresql` | PostgreSQL driver powered by `pg` |
+| `@dboot/mysql` | MySQL driver powered by `mysql2/promise` |
+| `@dboot/mongodb` | MongoDB driver powered by the official Node.js driver |
+| `@dboot/nestjs` | NestJS module, dependency injection, and lifecycle integration |
+| `@dboot/express` | Express middleware and lifecycle integration |
 
-### Installation
+Framework adapters are optional and database-agnostic.
 
-The packages are not published yet. Installation commands below represent the intended npm installation after publication.
+## Requirements
 
-**PostgreSQL only**
+- Node.js >= 22
+- TypeScript recommended
+- A compatible database server
 
-```bash
-npm install @dboot/core @dboot/postgresql
-```
+## Installation
 
-**MySQL only**
+Install Core and the database driver you need:
 
-```bash
-npm install @dboot/core @dboot/mysql
-```
+    npm install @dboot/core @dboot/postgresql
 
-**MongoDB only**
+For MySQL:
 
-```bash
-npm install @dboot/core @dboot/mongodb
-```
+    npm install @dboot/core @dboot/mysql
 
-**All supported databases**
+For MongoDB:
 
-```bash
-npm install @dboot/core @dboot/postgresql @dboot/mysql @dboot/mongodb
-```
+    npm install @dboot/core @dboot/mongodb
 
-### Why separate packages?
+For NestJS:
 
-The Core package contains shared infrastructure and does not depend on database clients.
+    npm install @dboot/core @dboot/nestjs @dboot/postgresql
 
-Each driver is maintained independently and depends only on its corresponding native client.
+For Express:
 
-This separation means:
-
-- PostgreSQL applications do not need to install MySQL or MongoDB clients.
-- MySQL applications do not need PostgreSQL or MongoDB clients.
-- MongoDB applications do not need SQL database clients.
-- Applications using multiple database engines can install multiple drivers.
-- Core remains independent of database-specific implementations.
-
----
+    npm install @dboot/core @dboot/express express @dboot/postgresql
 
 ## Quick Start
 
-The following example demonstrates the intended API.
+    import { createDBoot } from "@dboot/core";
+    import { createPostgreSQLDriver } from "@dboot/postgresql";
 
-```ts
-import { createDBoot } from "@dboot/core";
-import { createPostgreSQLDriver } from "@dboot/postgresql";
+    const db = createDBoot({
+      drivers: [createPostgreSQLDriver()],
+      connections: {
+        primary: {
+          engine: "postgresql",
+          config: { connectionString: process.env.DATABASE_URL! }
+        }
+      }
+    });
 
-const db = createDBoot({
-  drivers: [createPostgreSQLDriver()],
+    await db.initialize();
 
-  connections: {
-    main: {
-      engine: "postgresql",
-      config: {
-        host: "localhost",
-        port: 5432,
-        database: "my_app",
-        user: "postgres",
-        password: process.env.DB_PASSWORD,
-      },
-    },
-  },
-});
+    try {
+      const pool = await db.connect("primary");
+      const result = await pool.query("SELECT NOW() AS current_time");
+      console.log(result.rows[0]);
+    } finally {
+      await db.shutdown();
+    }
 
-// Validate configuration and initialize DBoot.
-await db.initialize();
+`initialize()` validates configuration but does not open physical database connections. `connect(name)` opens the requested connection.
 
-// Open the physical connection lazily.
-const pool = await db.connect("main");
+## Framework Integrations
 
-// Use the native PostgreSQL client.
-const result = await pool.query("SELECT NOW()");
+### NestJS
 
-console.log(result.rows);
+`@dboot/nestjs` provides `DBootModule.forRoot()`, `DBootModule.forRootAsync()`, dependency injection, and automatic lifecycle management.
 
-// Close managed connections.
-await db.shutdown();
-```
+See [NestJS documentation](./packages/adapters/nestjs/README.md).
 
-DBoot does not replace native database APIs. The connection returned by `connect()` is the native client or pool provided by the corresponding driver.
+### Express
 
-## Passwordless Authentication
+`@dboot/express` initializes DBoot and provides middleware that attaches the DBoot instance to Express requests.
 
-DBoot does not require every connection to have a password.
-
-If the database server supports passwordless authentication, simply omit the password from the configuration.
-
-```ts
-const db = createDBoot({
-  drivers: [createPostgreSQLDriver()],
-
-  connections: {
-    local: {
-      engine: "postgresql",
-      config: {
-        host: "localhost",
-        port: 5432,
-        database: "my_app",
-        user: "postgres",
-      },
-    },
-  },
-});
-```
-
-Authentication is handled by the native database client and the database server.
-
-DBoot does not generate fake passwords, bypass authentication, or suppress authentication errors returned by the database.
-
-For production environments, use environment variables or a dedicated secrets manager for credentials.
-
-DBoot does not automatically load `.env` files. It reads configuration supplied by the application.
-
----
-
-## Multiple Connections
-
-An application can register multiple connections, including multiple connections using the same database engine.
-
-```ts
-const db = createDBoot({
-  drivers: [
-    createPostgreSQLDriver(),
-    createMySQLDriver(),
-  ],
-
-  connections: {
-    primary: {
-      engine: "postgresql",
-      config: {
-        host: "localhost",
-        port: 5432,
-        database: "main_db",
-        user: "postgres",
-      },
-    },
-
-    analytics: {
-      engine: "mysql",
-      config: {
-        host: "localhost",
-        port: 3306,
-        database: "analytics",
-        user: "root",
-      },
-    },
-  },
-});
-
-await db.initialize();
-
-const primary = await db.connect("primary");
-const analytics = await db.connect("analytics");
-
-await db.shutdown();
-```
-
-Connection names are application-defined. DBoot does not impose fixed names such as `default`, `primary`, or `secondary`.
-
-## Connection Lifecycle
-
-DBoot separates configuration initialization from physical database connections.
-
-| Method | Responsibility |
-| --- | --- |
-| `initialize()` | Validates configurations and initializes the runtime |
-| `connect(name)` | Opens a named connection when requested |
-| `getConnection(name)` | Retrieves a managed connection |
-| `getConnections()` | Lists registered connections |
-| `hasConnection(name)` | Checks whether a connection is registered |
-| `getNativeConnection(name)` | Retrieves the underlying native connection |
-| `disconnect(name)` | Closes a specific connection |
-| `shutdown()` | Closes managed connections and shuts down the runtime |
-
-Connections are opened lazily. Calling `initialize()` does not automatically establish physical database connections.
-
-## Logging
-
-DBoot includes a built-in logger enabled by default.
-
-Logging can be configured through the factory options:
-
-```ts
-const db = createDBoot({
-  drivers: [createPostgreSQLDriver()],
-
-  logging: {
-    enabled: true,
-    level: "info",
-    timestamp: true,
-  },
-});
-```
-
-Logging can be disabled or configured to use a different level.
-
-Sensitive credentials and query parameter values should not be exposed in logs.
-
----
-
-## Framework Compatibility
-
-DBoot Core is framework-independent.
-
-It does not require Express, NestJS, Fastify, or another application framework.
-
-The runtime can be initialized during application startup and shut down during application termination.
-
-For example, an Express application can initialize DBoot before starting its HTTP server and call `shutdown()` when the process receives a termination signal.
-
-NestJS applications can follow the same principle through application lifecycle hooks.
-
-Framework-specific adapters are planned as optional integrations. They are not currently included in the initial implementation.
-
-The underlying Core API is intended to remain independent of framework-specific behavior.
-
-## Language Support
-
-DBoot is designed around a language-independent specification.
-
-The initial implementation targets TypeScript and Node.js.
-
-Future SDKs may target:
-
-- Python
-- Go
-- Rust
-- Java and Kotlin
-- PHP
-- C#
-- Other ecosystems
-
-Each SDK is expected to provide native, idiomatic APIs while following the shared specification and conformance requirements.
-
-The goal is consistent behavior across languages, not a shared runtime or cross-language bridge.
-
----
+See [Express documentation](./packages/adapters/express/README.md).
 
 ## Architecture
 
-DBoot is organized into three main layers:
+    Application
+        |
+        +-- Framework adapter (optional)
+        |      +-- NestJS
+        |      +-- Express
+        |
+        v
+      DBoot Core
+        |
+        +-- Configuration validation
+        +-- Driver registry
+        +-- Named connections
+        +-- Lifecycle management
+        +-- Logging and errors
+        |
+        v
+      Database drivers
+        +-- PostgreSQL -> pg.Pool
+        +-- MySQL      -> mysql2/promise Pool
+        +-- MongoDB    -> MongoClient
 
-```text
-Application
-    |
-    v
-DBoot SDK
-    |
-    +-- Core
-    |     |
-    |     +-- Configuration
-    |     +-- Registry
-    |     +-- Lifecycle
-    |     +-- Logging
-    |     +-- Monitoring
-    |     +-- Error handling
-    |
-    +-- Database Drivers
-          |
-          +-- PostgreSQL
-          +-- MySQL
-          +-- MongoDB
-```
+Core manages connection infrastructure. Drivers manage database-specific configuration and native resources. Framework adapters connect Core lifecycle to the host framework.
 
-The Core manages shared infrastructure and communicates with drivers through defined contracts.
+## Native Database APIs
 
-Drivers handle database-specific configuration, validation, connection establishment, and native client lifecycle.
+DBoot deliberately preserves native database clients:
 
-The application remains free to use each database's native API.
+- PostgreSQL returns `pg.Pool`.
+- MySQL returns `mysql2/promise` Pool.
+- MongoDB returns `MongoClient`.
 
-## Repository Structure
+Queries, transactions, sessions, and database-specific operations use native APIs. DBoot does not currently provide a unified query or transaction abstraction.
 
-```text
-dboot/
-├── packages/
-│   ├── core/
-│   │   ├── src/
-│   │   └── test/
-│   │
-│   ├── drivers/
-│   │   ├── postgresql/
-│   │   ├── mysql/
-│   │   └── mongodb/
-│   │
-│   └── adapters/
-│
-├── specification/
-│   ├── core/
-│   └── drivers/
-│
-├── docs/
-├── .github/
-│   └── workflows/
-│
-├── package.json
-├── package-lock.json
-├── README.md
-└── LICENSE
-```
+## Lifecycle
 
-The `specification/` directory defines language-independent contracts and expected behavior.
+| Method | Responsibility |
+| --- | --- |
+| `initialize()` | Validate registered connection configurations |
+| `connect(name)` | Open a named native connection |
+| `getNativeConnection(name)` | Retrieve an already-connected native client |
+| `getConnection(name)` | Retrieve connection metadata |
+| `getConnections()` | List registered connection metadata |
+| `hasConnection(name)` | Check whether a connection is registered |
+| `disconnect(name)` | Close one managed connection |
+| `shutdown()` | Release managed resources and dispose the instance |
 
-The `packages/` directory contains language-specific implementations and database drivers.
+The Core API uses lazy connections. NestJS and Express integrations connect configured connections during startup.
 
-The `adapters/` directory is reserved for optional framework integrations.
+## Documentation
 
----
+- [Core API](./packages/core/README.md)
+- [PostgreSQL Driver](./packages/drivers/postgresql/README.md)
+- [MySQL Driver](./packages/drivers/mysql/README.md)
+- [MongoDB Driver](./packages/drivers/mongodb/README.md)
+- [NestJS Integration](./packages/adapters/nestjs/README.md)
+- [Express Integration](./packages/adapters/express/README.md)
+- [Specification](./specification/)
 
 ## Development
 
-### Requirements
-
-- Node.js 22 or newer
-- npm
-- Git
-
-### Setup
-
-```bash
-git clone https://github.com/mehrshd/dboot.git
-cd dboot
-npm ci
-```
-
-### Build
-
-```bash
-npm run build
-```
-
-### Run Tests
-
-```bash
-npm run test:core
-npm run test:postgresql
-npm run test:mysql
-npm run test:mongodb
-```
-
-### Type Checking
-
-```bash
-npm run typecheck:core
-npm run typecheck:api
-npm run typecheck:postgresql
-npm run typecheck:mysql
-npm run typecheck:mongodb
-```
-
-### Integrity Verification
-
-```bash
-npm run verify:guard
-```
-
-This verifies the integrity of protected specification and Core files.
-
-### Package Verification
-
-```bash
-npm run pack:check
-```
-
-This checks whether the packages can be prepared for distribution.
-
-### Full Build
-
-```bash
-npm run build
-```
-
-Run the relevant tests, type checks, integrity verification, and package checks before submitting changes.
-
----
-
-## Specification and Conformance
-
-The specification is the source of truth for DBoot behavior.
-
-It defines shared expectations for:
-
-- Core contracts
-- Connection configuration
-- Registry behavior
-- Lifecycle management
-- Driver interfaces
-- SQL and document database capabilities
-- Transactions
-- Error handling
-
-SDK implementations should follow the specification and pass the relevant conformance tests.
-
-See the [`specification/`](./specification) directory for details.
-
-## Security
-
-Security is part of the project's design.
-
-- Never commit credentials, private keys, or production secrets.
-- Use environment variables or secrets managers for sensitive configuration.
-- Avoid exposing credentials and sensitive query parameters in logs.
-- Validate connection configuration before opening physical connections.
-- Report security vulnerabilities privately rather than through public issues.
-
-See [SECURITY.md](./SECURITY.md) for the security reporting policy.
+    npm ci
+    npm run build
+    npm run pack:check
 
 ## Contributing
 
-Contributions are welcome.
-
-Before submitting changes:
-
-1. Review the specification.
-2. Keep Core independent of database-specific clients.
-3. Keep drivers aligned with their native database APIs.
-4. Add or update tests for behavioral changes.
-5. Run relevant verification commands.
-6. Explain architectural changes and their impact.
-
-See [CONTRIBUTING.md](./CONTRIBUTING.md) for contribution guidelines.
-
-## Roadmap
-
-The project is under active development.
-
-Planned areas include:
-
-- Stabilizing the TypeScript SDK.
-- Expanding database driver capabilities.
-- Building optional framework adapters.
-- Improving cross-language conformance tests.
-- Developing native SDKs for additional languages.
-- Publishing stable packages to npm.
-
-Roadmap items are plans, not currently available features.
+Contributions are welcome. Please review the specification, preserve Core framework independence, and include tests for behavioral changes.
 
 ## License
 
-DBoot is licensed under the [Apache License 2.0](./LICENSE).
-
-## Support
-
-For questions, bug reports, and feature requests, use the project's GitHub repository:
-
-[github.com/mehrshd/dboot](https://github.com/mehrshd/dboot)
-
----
-
-**DBoot — Database Bootstrap & Management.**
+Apache-2.0. See [LICENSE](./LICENSE).
