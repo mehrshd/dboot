@@ -51,5 +51,10 @@ jobs:
           npm run typecheck:mongodb
           npm run test:mongodb
 
+      - name: NestJS adapter
+        run: |
+          npm run typecheck:nestjs
+          npm run test:nestjs
+
       - name: Verify npm package contents
         run: npm run pack:check

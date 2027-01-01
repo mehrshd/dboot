@@ -7,7 +7,7 @@ This adapter connects DBoot Core to NestJS module lifecycle and dependency injec
 ## Requirements
 
 - Node.js >= 22
-- NestJS 10 or 11
+- NestJS 10, 11, or 12
 - `@dboot/core`
 - At least one DBoot database driver
 
